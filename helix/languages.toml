@@ -66,9 +66,9 @@ formatter = { command = "golines" }
 
 [[language]]
 name = "python"
-language-servers = ["ty", "pylsp", "harper-ls", "lsp-ai"]
+language-servers = ["ruff", "ty", "harper-ls", "lsp-ai"]
 auto-format = true
-formatter = { command = "bash", args = ["-c", "isort - | black -"] }
+formatter = { command = "ruff", args = ["format", "-"] }
 
 [[language]]
 name = "c"
