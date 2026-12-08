@@ -11,11 +11,11 @@
       "api": "openai-responses",
       "apiKey": "$NRC_AZURE_KEY",
       "models": [
-        { "id": "NRC-Global-GPT-5.4" },
-        { "id": "NRC-Global-GPT-6-luna" },
-        { "id": "NRC-Global-GPT-6-sol" },
-        { "id": "NRC-Global-GPT-6.1-sol" },
-        { "id": "NRC-Global-GPT-6-astra" }
+        {"id": "NRC-Global-GPT-5.4", "cost": {"input": 1.25, "output": 10, "cacheRead": 0.125, "cacheWrite": 0}},
+        {"id": "NRC-Global-GPT-6-luna", "cost": {"input": 0.2, "output": 0.75, "cacheRead": 0.02, "cacheWrite": 0.25}},
+        {"id": "NRC-Global-GPT-6-sol", "cost": {"input": 4, "output": 15, "cacheRead": 0.4, "cacheWrite": 5}},
+        {"id": "NRC-Global-GPT-6.1-sol", "cost": { "input": 4, "output": 15, "cacheRead": 0.2, "cacheWrite": 5}},
+        {"id": "NRC-Global-GPT-6-astra", "cost": { "input": 20, "output": 75, "cacheRead": 2, "cacheWrite": 25}}
       ]
     },
     "nrc-claude": {

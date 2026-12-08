@@ -72,9 +72,16 @@ setup_ssh_session() {
 }
 
 launch_zellij() {
-    if [[ ! -v ZELLIJ ]]; then
-        echo "launch zellij"
-        exec zellij
+    if [[ ! -v ZELLIJ ]]
+    then
+        if command zellij ls -n 2>/dev/null | grep -qv EXITED
+        then
+            echo "launch zellij -l welcome"
+            exec zellij -l welcome
+        else
+            echo "launch zellij"
+            exec zellij
+        fi
     fi
 }
 

@@ -98,7 +98,7 @@ bindsym $mod+Return exec $terminal
 bindsym $mod+Shift+c kill
 
 # start program launcher
-bindsym $mod+d exec --no-startup-id dmenu_run -fn "VictorMono Nerd Font-16:style=Italic"
+bindsym $mod+d exec --no-startup-id dmenu_run -l 8 -fn "VictorMono Nerd Font-16:style=Italic"
 
 # launch categorized menu
 bindsym $mod+z exec --no-startup-id morc_menu
