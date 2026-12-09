@@ -1,0 +1,5 @@
+[tools]
+starship = "1.28.0"
+zellij = "0.46.1"
+fzf = "0.57.0"
+delta = "0.20.1"

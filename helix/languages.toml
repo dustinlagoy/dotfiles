@@ -138,7 +138,7 @@ linters.SentenceCapitalization = false
 linters.ToDoHyphen = false
 
 [language-server.tinymist]
-command = "/root/.local/bin/tinymist"
+command = "tinymist"
 
 [language-server.rust-analyzer.config]
 check.command = "clippy"

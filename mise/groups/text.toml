@@ -1,0 +1,9 @@
+[tools]
+marksman = "2025-12-13"
+"github:Feel-ix-343/markdown-oxide" = "0.25.12"
+tinymist = "0.14.8"
+harper-ls = "1.9.0"
+"github:mattn/efm-langserver" = "0.0.54"
+hadolint = "2.14.0"
+"npm:prettier" = "3.10.2"
+"npm:bash-language-server" = "5.8.1"

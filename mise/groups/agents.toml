@@ -1,0 +1,4 @@
+[tools]
+crush = "0.79.1"
+"pipx:markitdown-mcp" = "0.0.1a9"
+"pipx:trafilatura" = "2.4.0"

@@ -1,0 +1,5 @@
+[tools]
+ruff = "0.17.6"
+ty = "1.2.0"
+"pipx:python-lsp-server" = { version = "1.15.0", uvx_args = "--with python-lsp-black --with pylsp-mypy" }
+"pipx:poetry" = "2.5.2"

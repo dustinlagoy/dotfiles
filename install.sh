@@ -1,5 +1,6 @@
 #!/bin/bash
 # Get list of directories
+export PATH="$HOME/.local/bin:$PATH"
 directories=$(ls -d */)
 for directory in $directories
 do
