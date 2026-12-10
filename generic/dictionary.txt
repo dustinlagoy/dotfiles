@@ -33,6 +33,7 @@ WIFP
 ZR
 anechoic
 autocorrelation
+autocorrelations
 beamformer
 beamforming
 channelizer
