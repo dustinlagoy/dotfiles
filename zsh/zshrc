@@ -262,16 +262,6 @@ pi() {
         pi
 }
 
-hx() {
-    if [ -d ~/src/helix-image ]
-    then
-        (cd ~/src/helix-image; git pull >/dev/null &)
-    else
-        git clone git@git-collab.nrc-cnrc.gc.ca:haa/draosw/proto/helix-image.git ~/src/helix-image
-    fi
-    ~/src/helix-image/run.sh ${@[@]}
-}
-
 dev() {
     if [ -d ~/src/helix-image ]
     then
