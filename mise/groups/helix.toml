@@ -1,2 +1,4 @@
-[tools]
-"gitlab:haa/draosw/proto/helix-image" = { version = "0.1.185", api_url = "https://git-collab.nrc-cnrc.gc.ca/api/v4", asset_pattern = "helix-x86_64-linux.tar.xz" }
+[tools."http:helix"]
+version = "0.1.185"
+url = "https://git-collab.nrc-cnrc.gc.ca/api/v4/projects/632/packages/generic/helix/{{ version }}/helix-x86_64-linux.tar.xz"
+version_list_url = "https://git-collab.nrc-cnrc.gc.ca/api/v4/projects/632/packages/generic/helix/index/versions.txt"

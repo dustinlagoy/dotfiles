@@ -10,6 +10,7 @@ pinned here, once, in one of the group files under `groups/`:
 | `python.toml` | ruff, ty, pylsp, poetry                                  | `uv.toml` |
 | `go.toml`     | gopls, golines                                           | Go itself |
 | `agents.toml` | crush, markitdown-mcp, trafilatura                       | `uv.toml` |
+| `helix.toml`  | Helix and its runtime, from helix-image's CI packages    |           |
 | `node.toml`   | Node.js                                                  |           |
 | `uv.toml`     | uv                                                       |           |
 
