@@ -1,87 +1,48 @@
 run_zsh_setup() {
     # scenarios
     # - connected via local tty: run/use ssh agent
-    # - connected remotely: start zellij, use remote agent and fallback to local
+    # - connected remotely: start zellij, use forwarded agent via a stable symlink
     # - running in container: use bound agent
-    if currently_in_ssh_tty
+    if [[ -n $SSH_TTY ]]
     then
-        echo "in ssh tty"
         setup_ssh_session
-        if test -z $ZSH_EXECUTION_STRING; then
-            launch_zellij
-        fi
+        [[ -z $ZSH_EXECUTION_STRING ]] && launch_zellij
     else
-        if ! local_ssh_agent_running && can_run_ssh_agent
-        then
-            echo "starting ssh agent"
-            start_ssh_agent
-        fi
-        if local_ssh_agent_running
-        then
-            eval "$(<~/.ssh-agent-thing)" > /dev/null
-        fi
+        setup_local_ssh_agent
     fi
-}
-
-local_ssh_agent_running() {
-    pgrep -u "$USER" ssh-agent > /dev/null
-}
-
-ssh_agent_configured() {
-    test -n "$SSH_AUTH_SOCK"
-}
-
-can_run_ssh_agent() {
-    [[ -f $HOME/.ssh/id_rsa || -f $HOME/.ssh/id_ed25519 ]]
-}
-
-start_ssh_agent() {
-    echo "starting ssh agent"
-    ssh-agent > ~/.ssh-agent-thing
-    #eval "$(<~/.ssh-agent-thing)" > /dev/null
-}
-
-currently_in_ssh_tty() {
-    test -n "$SSH_TTY"
-}
-
-currently_in_ssh_session() {
-    if currently_in_ssh_tty; then
-        return 0
-    elif [[ -v ZELLIJ ]]; then
-        # mux_session=$(tmux display-message -p '#S')
-        # base_tty_of_tmux_session=$(tmux list-clients -t ${tmux_session} -F '#{client_tty}')
-        # if who | grep "${base_tty_of_tmux_session:5} " > /dev/null; then
-        #     return 0
-        # fi
-    fi
-    return 1
 }
 
 setup_ssh_session() {
-    if test -n "$DISPLAY"
+    # only a fresh login has current values; shells inside zellij inherit stale ones
+    if [[ ! -v ZELLIJ ]]
     then
-        echo "caching display variable"
-        echo $DISPLAY > ~/.display.txt
+        [[ -n $DISPLAY ]] && print -r -- $DISPLAY > ~/.display.txt
+        [[ -S $SSH_AUTH_SOCK ]] && ln -sfn $SSH_AUTH_SOCK ~/.ssh/agent.sock
     fi
-    if ssh_agent_configured
+    [[ -L ~/.ssh/agent.sock ]] && export SSH_AUTH_SOCK=~/.ssh/agent.sock
+}
+
+setup_local_ssh_agent() {
+    [[ -S $SSH_AUTH_SOCK ]] && return
+    [[ -f ~/.ssh-agent-thing ]] && source ~/.ssh-agent-thing > /dev/null
+    ssh-add -l &>/dev/null
+    (( $? == 2 )) || return  # 2 = cannot reach an agent
+    if [[ -f ~/.ssh/id_ed25519 || -f ~/.ssh/id_rsa ]]
     then
-        echo "caching ssh agent socket"
-        echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK; export SSH_AUTH_SOCK;" > ~/.ssh-agent-thing-remote
+        ssh-agent > ~/.ssh-agent-thing
+        source ~/.ssh-agent-thing > /dev/null
+    else
+        unset SSH_AUTH_SOCK SSH_AGENT_PID
     fi
 }
 
 launch_zellij() {
-    if [[ ! -v ZELLIJ ]]
+    [[ -v ZELLIJ ]] && return
+    if command zellij ls -n 2>/dev/null | grep -qv EXITED
     then
-        if command zellij ls -n 2>/dev/null | grep -qv EXITED
-        then
-            echo "launch zellij -l welcome"
-            exec zellij -l welcome
-        else
-            echo "launch zellij"
-            exec zellij
-        fi
+        exec zellij -l welcome
+    else
+        exec zellij
     fi
 }
 
@@ -99,7 +60,7 @@ check_dotfiles() {
 
 export EDITOR="${HOME}/dotfiles/zsh/editor.sh"
 export TERM=xterm-256color
-LD_LIBRARY_PATH=""
+unset LD_LIBRARY_PATH
 export PATH="$HOME/.local/bin:$HOME/.local/go/bin:$PATH"
 
 if [[ -z "$MISE_DATA_DIR" ]]
@@ -130,12 +91,11 @@ zstyle ':completion:*' preserve-prefix '//[^/]##/'
 zstyle ':completion:*' select-prompt %SScrolling active: current selection at %p%s
 zstyle ':completion:*' substitute 1
 zstyle ':completion:*' verbose true
-zstyle :compinstall filename "$HOME/.zshrc"
 autoload -Uz compinit
 compinit
 
-# Source system specific settings
-if [[ -f ~/.zprofile ]]
+# Source system specific settings (login shells already sourced it)
+if [[ ! -o login && -f ~/.zprofile ]]
 then
     source ~/.zprofile
 fi
@@ -189,7 +149,6 @@ zle -N visual-forward-word
 zle -N visual-back-word
 zle -N insert-word-start
 zle -N append-word-end
-bindkey -a "o" command-mark-a
 bindkey -a "w" command-forward-word
 bindkey -M visual "w" visual-forward-word
 bindkey -a "b" command-back-word
@@ -430,22 +389,20 @@ set_title() {
     print -n "\e]2;$1\a"
 }
 
-precmd() {
-    if currently_in_ssh_session
+_dotfiles_precmd() {
+    # pick up DISPLAY from the most recent ssh login (e.g. after zellij reattach)
+    if [[ -n $SSH_TTY && -s ~/.display.txt ]]
     then
-        if test -s ~/.display.txt
-        then
-            export DISPLAY=$(cat ~/.display.txt)
-        fi
-        if test -s ~/.ssh-agent-thing-remote
-        then
-            eval "$(<~/.ssh-agent-thing-remote)" > /dev/null
-        fi
+        export DISPLAY=$(<~/.display.txt)
     fi
     set_title "${(%):-%m:%~}"
 }
 
-preexec() {
+_dotfiles_preexec() {
     local cmd=${1//[[:cntrl:]]/}
     set_title "${(%):-%m:%1~} ${cmd:0:40}"
 }
+
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _dotfiles_precmd
+add-zsh-hook preexec _dotfiles_preexec
