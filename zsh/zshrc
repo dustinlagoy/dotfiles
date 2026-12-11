@@ -46,29 +46,17 @@ launch_zellij() {
     fi
 }
 
-check_dotfiles() {
-    local repo=~/dotfiles
-    [[ -d $repo/.git ]] || return
-    dotfiles_behind
-    # refresh remote refs in the background at most once a day (FETCH_HEAD mtime
-    # records the last fetch); results show up in the next shell
-    local -a stale=($repo/.git/FETCH_HEAD(N.mh+24))
-    if (( $#stale )) || [[ ! -f $repo/.git/FETCH_HEAD ]]
+# refresh ~/dotfiles remote refs in the background at most once a day
+# (FETCH_HEAD mtime records the last fetch); the starship custom.dotfiles
+# module shows how many commits behind the branch is
+fetch_dotfiles_daily() {
+    local git_dir=~/dotfiles/.git
+    [[ -d $git_dir ]] || return
+    local -a stale=($git_dir/FETCH_HEAD(N.mh+24))
+    if (( $#stale )) || [[ ! -f $git_dir/FETCH_HEAD ]]
     then
         (GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes' \
-            git -C $repo fetch --quiet &>/dev/null &)
-    fi
-}
-
-# exports DOTFILES_BEHIND (shown by starship) while the dotfiles branch is
-# behind its upstream; uses already-fetched refs, so no network access
-dotfiles_behind() {
-    local n=$(git -C ~/dotfiles rev-list --count HEAD..@{u} 2>/dev/null)
-    if (( n > 0 ))
-    then
-        export DOTFILES_BEHIND=$n
-    else
-        unset DOTFILES_BEHIND
+            git -C ~/dotfiles fetch --quiet &>/dev/null &)
     fi
 }
 
@@ -85,7 +73,7 @@ fi
 export PINENTRY_USER_DATA=USE_TTY=1
 export PYTHON_KEYRING_BACKEND=keyring.backends.null.Keyring
 run_zsh_setup
-check_dotfiles
+fetch_dotfiles_daily
 
 eval "$(starship init zsh)"
 
@@ -409,8 +397,6 @@ _dotfiles_precmd() {
     then
         export DISPLAY=$(<~/.display.txt)
     fi
-    # only re-check while a reminder is showing, so it clears after a pull
-    [[ -v DOTFILES_BEHIND ]] && dotfiles_behind
     set_title "${(%):-%m:%~}"
 }
 
