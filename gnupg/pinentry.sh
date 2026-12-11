@@ -4,4 +4,4 @@ case "${PINENTRY_USER_DATA-}" in
   exec /usr/bin/pinentry-curses "$@"
   ;;
 esac
-exec /usr/bin/pinentry-gtk "$@"
+exec /usr/bin/pinentry-gtk-2 "$@"
