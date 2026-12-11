@@ -70,10 +70,14 @@ then
     export PATH="$HOME/.local/share/mise/shims:$PATH"
 fi
 
-# pinentry.sh uses curses for gpg run from a terminal; gpg-agent needs
-# GPG_TTY to know which terminal to draw in
-export PINENTRY_USER_DATA=USE_TTY=1
+# set up gpg agent pinentry
 export GPG_TTY=$TTY
+if [[ $TTY != /dev/tty[0-9]* ]]
+then
+    export PINENTRY_USER_DATA=USE_TTY=1
+fi
+(env -u PINENTRY_USER_DATA gpg-connect-agent /bye &>/dev/null &)
+
 export PYTHON_KEYRING_BACKEND=keyring.backends.null.Keyring
 run_zsh_setup
 fetch_dotfiles_daily
