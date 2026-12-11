@@ -9,13 +9,14 @@ behind = '⇣${count}'
 deleted = ''
 [time]
 disabled = false
-# commits ~/dotfiles is behind its upstream; hidden when 0 (empty output).
+# commits ~/dotfiles is behind its upstream; the ( ) conditional group hides
+# the whole segment when the command prints nothing (0 behind or no repo).
 # remote refs are refreshed daily by fetch_dotfiles_daily in zshrc
 [custom.dotfiles]
 when = true
 shell = ['sh']
 command = 'n=$(git -C ~/dotfiles rev-list --count HEAD..@{u} 2>/dev/null); [ "${n:-0}" -gt 0 ] && echo "$n"'
-format = '[dotfiles⇣$output]($style) '
+format = '([dotfiles⇣$output]($style) )'
 style = 'yellow bold'
 
 # nerd font symbols
