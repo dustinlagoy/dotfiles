@@ -9,6 +9,10 @@ behind = '⇣${count}'
 deleted = ''
 [time]
 disabled = false
+# set by check_dotfiles in zshrc when ~/dotfiles is behind its upstream
+[env_var.DOTFILES_BEHIND]
+format = '[dotfiles⇣$env_value]($style) '
+style = 'yellow bold'
 
 # nerd font symbols
 [aws]

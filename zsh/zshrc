@@ -47,14 +47,28 @@ launch_zellij() {
 }
 
 check_dotfiles() {
-    if [ -d $HOME/dotfiles ]
+    local repo=~/dotfiles
+    [[ -d $repo/.git ]] || return
+    dotfiles_behind
+    # refresh remote refs in the background at most once a day (FETCH_HEAD mtime
+    # records the last fetch); results show up in the next shell
+    local -a stale=($repo/.git/FETCH_HEAD(N.mh+24))
+    if (( $#stale )) || [[ ! -f $repo/.git/FETCH_HEAD ]]
     then
-        check=$(cd $HOME/dotfiles && git fetch --dry-run 2>&1)
-        if [[ $check != "" ]]
-        then
-            echo "changes detected in dotfiles:\n$check"
-            echo "to update run: cd $HOME/dotfiles && git pull"
-        fi
+        (GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes' \
+            git -C $repo fetch --quiet &>/dev/null &)
+    fi
+}
+
+# exports DOTFILES_BEHIND (shown by starship) while the dotfiles branch is
+# behind its upstream; uses already-fetched refs, so no network access
+dotfiles_behind() {
+    local n=$(git -C ~/dotfiles rev-list --count HEAD..@{u} 2>/dev/null)
+    if (( n > 0 ))
+    then
+        export DOTFILES_BEHIND=$n
+    else
+        unset DOTFILES_BEHIND
     fi
 }
 
@@ -71,7 +85,7 @@ fi
 export PINENTRY_USER_DATA=USE_TTY=1
 export PYTHON_KEYRING_BACKEND=keyring.backends.null.Keyring
 run_zsh_setup
-(check_dotfiles &)
+check_dotfiles
 
 eval "$(starship init zsh)"
 
@@ -395,6 +409,8 @@ _dotfiles_precmd() {
     then
         export DISPLAY=$(<~/.display.txt)
     fi
+    # only re-check while a reminder is showing, so it clears after a pull
+    [[ -v DOTFILES_BEHIND ]] && dotfiles_behind
     set_title "${(%):-%m:%~}"
 }
 
