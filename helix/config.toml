@@ -7,8 +7,6 @@ completion-timeout = 50
 gutters = ["diagnostics", "coverage", "line-numbers", "diff"]
 #gutters = ["diagnostics", "line-numbers", "coverage", "diff"]
 end-of-line-diagnostics = "info"
-# [editor.whitespace]
-# render = "all"
 auto-save.focus-lost = true
 [editor.auto-save.after-delay]
 enable = true
@@ -26,6 +24,8 @@ other-lines = "disable"
 right = ["diagnostics", "selections", "position", "file-encoding", "file-line-ending", "file-type"]
 diagnostics = ["error", "warning", "info", "hint"]
 
+# [editor.whitespace]
+# render = "all"
 
 [keys.normal]
 C-a = "code_action"

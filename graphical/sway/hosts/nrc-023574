@@ -1,0 +1,17 @@
+# Laptop, overrides the defaults at the top of ../config
+
+# The defaults rotate the desktop's DP-2, undo that for external monitors here
+output DP-2 transform normal
+
+# Mod1=<Alt>, Mod4=<Super>
+set $mod Mod1
+# must not use $mod, $mod+l is "focus right"
+set $lock_key Mod4+l
+
+set $font_size 14
+set $bar_font_size 12
+
+# Both point at the built-in panel. Set $secondary to an external output
+# (see `swaymsg -t get_outputs`) to send workspaces w, f and p there.
+set $primary eDP-1
+set $secondary eDP-1
