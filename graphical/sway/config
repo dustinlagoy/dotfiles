@@ -52,7 +52,7 @@ titlebar_padding 5 0
 hide_edge_borders smart
 
 # Font for window titles
-font pango:VictorMono Nerd Font $font_size
+font pango:GoMono Nerd Font $font_size
 
 # tomorrow night colors
 set $t_background   #1d1f21
@@ -334,7 +334,7 @@ bindsym Shift+XF86Search exec slurp -d | grim -g -
 ################################################################################
 
 bar {
-	font pango:VictorMono Nerd Font $bar_font_size
+	font pango:GoMono Nerd Font $bar_font_size
 	swaybar_command swaybar
 	status_command "py3status -i $HOME/src/gitlab-status/src/gitlab_status -i $HOME/.config/py3status/modules -l $HOME/pstat.log"
 	position bottom
@@ -347,7 +347,8 @@ bar {
 	colors {
 		background $base00
 		separator  $base01
-		statusline $base04
+		# same white as color_good in ../i3/i3status_config
+		statusline $base07
 		# State             Border  BG      Text
 		focused_workspace   $base05 $base0D $base00
 		active_workspace    $base05 $base03 $base00

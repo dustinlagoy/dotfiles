@@ -15,12 +15,13 @@ general {
 }
 
 # order += "ipv6"
-# order += "wireless _first_"
 # order += "ethernet br0"
 # order += "gitlab_pipes"
 order += "py3_pipes"
+order += "wireless _first_"
+order += "path_exists vpn"
 order += "net_rate"
-# order += "battery all"
+order += "battery all"
 # order += "disk /"
 #order += "load"
 #order += "memory"
@@ -46,9 +47,17 @@ py3_pipes {
         cache_interval = 15
 }
 
+# hidden when disconnected or without wifi
 wireless _first_ {
-        format_up = "W: (%quality at %essid) %ip"
-        format_down = "W: down"
+        format_up = "󰖩 %essid"
+        format_down = ""
+}
+
+# Cisco AnyConnect, hidden when disconnected
+path_exists vpn {
+        path = "/proc/sys/net/ipv4/conf/cscotun0"
+        format = "󰌾"
+        format_down = ""
 }
 
 ethernet br0 {
@@ -57,7 +66,8 @@ ethernet br0 {
 }
 
 net_rate {
-        interfaces = "br0"
+        # desktop bridge, laptop wifi, laptop ethernet
+        interfaces = "br0,wlp58s0,enp0s31f6"
         format = "[\?color=total 󰛳 {total}]"
         format_value = "{value:.1f}{unit}"
         si_units = true
@@ -66,6 +76,8 @@ net_rate {
 
 battery all {
         format = "%status %percentage %remaining"
+        # hidden on machines without a battery
+        format_down = ""
 }
 
 disk "/" {
@@ -83,7 +95,7 @@ load {
 # }
 
 mydisks {
-    disk = "sdb2"
+    mount = "/home"
     format = "[\?color=used_percent  {used_percent}%][\?color=total ({total})]"
     format_space = "{value:.1f}"
     format_rate = "{value:.1f}{unit}"
