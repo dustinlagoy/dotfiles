@@ -60,7 +60,7 @@ fetch_dotfiles_daily() {
     fi
 }
 
-export EDITOR="${HOME}/dotfiles/zsh/editor.sh"
+export EDITOR=hx
 export TERM=xterm-256color
 unset LD_LIBRARY_PATH
 export PATH="$HOME/.local/bin:$HOME/.local/go/bin:$PATH"
